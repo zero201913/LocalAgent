@@ -31,3 +31,15 @@ progress::-webkit-progress-bar{background:#ecf0f0}progress::-webkit-progress-val
 dialog{width:min(450px,94%);padding:25px;color:inherit}dialog::backdrop{background:#0f222d66}
 label{display:block;margin:20px 0}textarea,label select{width:100%;margin-top:8px}textarea{height:110px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}#list{max-height:184px}.stats div{padding:0 10px}.stats{grid-template-columns:repeat(4,1fr)}.crumb{display:none}#controls{margin:0;gap:6px}button{padding:9px}#ratio{display:block;float:none}progress{margin-top:5px}#detail{padding:16px}}
+#thinking h3{margin:17px 0 11px}
+.score{display:grid;grid-template-columns:72px auto 55px;align-items:center;font-size:13px;gap:10px;margin:7px 0;color:var(--muted)}
+.score progress{margin:0;height:7px}.score span{text-align:right;font-variant-numeric:tabular-nums}
+.score:first-child{color:var(--green);font-weight:600}
+.score:not(:first-child) progress::-webkit-progress-value{background:#8fa4ac}
+#decision{display:flex;align-items:center;gap:10px;background:#edf8f4;color:#00614c;border-radius:9px;padding:14px;margin-top:18px;flex-wrap:wrap}
+#decision.hold{background:#fff5e7;color:#935116}#reason{font-size:13px}
+#actions button{font-size:13px;padding:8px 12px}
+#actions .suggested{border-color:var(--green);color:var(--green);background:#edf8f4}
+#actions .executing{background:#00765e;color:white;outline:4px solid #a5e8d8}
+#actions .chosen{opacity:1;color:white;background:#00765e}
+#run{min-width:115px}#list.frozen,#actions.frozen{pointer-events:none}

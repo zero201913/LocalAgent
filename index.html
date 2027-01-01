@@ -11,8 +11,10 @@
 </div></header>
 <main class="wrap">
   <div class="flex heading">
-    <h1>工单分流</h1><span id="status" role="status">手动模式</span>
-    <div id="controls" class="push flex"><button id="add">＋ 新建工单</button></div>
+    <h1>工单分流</h1><span id="status" role="status">模型就绪</span>
+    <div id="controls" class="push flex"><button id="add">＋ 新建工单</button>
+      <button id="step">执行当前单</button>
+      <button id="run" class="primary">▶　自动处理</button></div>
   </div>
   <section class="stats">
     <div>待处理<strong id="pending"></strong></div>
@@ -29,7 +31,11 @@
     <section id="detail">
       <div class="flex"><h2 id="order"></h2><span id="shipping"></span><span id="item" class="push"></span></div>
       <div class="note"><small>客户留言</small><p id="message"></p></div>
-      <div id="thinking"></div>
+      <div id="thinking">
+        <div class="flex"><h3>模型判断</h3><small class="push">本地推理 · TF-IDF + 逻辑回归</small></div>
+        <div id="bars"></div>
+        <div id="decision"><small>规则决策</small><b id="suggest"></b><span id="reason"></span></div>
+      </div>
       <h3>处理操作</h3><div id="actions"></div>
       <div id="receipt" role="status"></div>
     </section>
@@ -42,5 +48,9 @@
   <label>客户留言<textarea id="input" required maxlength="240" placeholder="例如，快递一直没有更新"></textarea></label>
   <div class="flex"><button type="button" id="cancel">取消</button><button class="primary push">加入队列</button></div>
 </form></dialog>
+<script src="web/model.js"></script>
+<script src="web/inference.js"></script>
+<script src="web/policy.js"></script>
 <script src="web/desk.js"></script>
+<script src="web/agent.js"></script>
 </html>

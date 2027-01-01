@@ -16,6 +16,7 @@ const seed = () => samples.map(([item,state,text],i)=>({id:'P'+(2001+i),item,sta
 let rows=seed(), active, busy=false;
 try { rows=JSON.parse(localStorage.getItem(key)) || rows; } catch {}
 active=rows[0].id;
+let approved=null;
 const selected=()=>rows.find(r=>r.id===active);
 function save(){
   try {localStorage.setItem(key,JSON.stringify(rows));}
@@ -57,7 +58,11 @@ function render(){
   for(const [code,name] of Object.entries(labels)){
     const btn=document.createElement('button');
     btn.dataset.action=code; btn.textContent=name; btn.disabled=!!r.action;
-    btn.onclick=()=>{if(!busy) complete(r.id,code);};
+    btn.onclick=()=>{
+      if(!busy) return complete(r.id,code);
+      if(approved?.id===r.id && approved.action===code && approved.state===r.state && approved.text===r.text)
+        complete(r.id,code,'Agent',approved);
+    };
     $('actions').append(btn);
   }
   $('receipt').textContent=r.action?'✓  '+r.id+' · '+r.source+' · '+labels[r.action]+' · '+r.at:'';
