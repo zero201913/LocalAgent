@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parcel · 实现导读</title>
 <style>body{background:#f4f7f7;color:#183338;font:16px/1.8 'Segoe UI','Microsoft YaHei',sans-serif;margin:24px auto 80px;width:min(92%,860px)}section{background:white;border:1px solid #dfe6e5;border-radius:16px;margin:16px auto;padding:22px 28px}h2{font-size:21px;margin:4px auto}small,b,summary{color:#00765e}small{font-family:monospace}a{background:#00765e;color:white;display:inline-block;text-decoration:none;padding:8px 15px;border-radius:8px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}summary{cursor:pointer}pre{background:#182e33;color:#d4f6ea;border-radius:10px;padding:16px;overflow:auto;font:14px/1.65 Consolas,monospace}details{border-top:1px solid #e4ecea;padding-top:12px}h1{font-size:26px}</style>
 <header><h1>Parcel · 实现导读</h1><a href="index.html">打开工作台 →</a></header>
-<p>从第一条售后工单到自动点击。按顺序读 7 次提交，点击下方文件名展开交付版代码片段。所有样例均为虚构，离线推理无需安装 Python。</p><section><small>01 / 07　 · 　git show --stat s1-plan</small><h2>先决定哪些事能自动做</h2><p>限定在一个虚拟店铺。模型只能提出分类建议。退款仅建审核记录，投诉和不确定的请求交给人工。</p><p><b>动手试试　</b>读业务约定，想一想为什么退款按钮不能直接转账。</p><details><summary>README.md</summary><pre>## 业务约定
+<p>从第一条售后工单到自动点击。按顺序读 7 次提交，点击下方文件名展开交付版代码片段。所有样例均为虚构，离线推理无需安装 Python。</p><section><small>01 / 07　 · 　git show --stat origin/s1-plan</small><h2>先决定哪些事能自动做</h2><p>限定在一个虚拟店铺。模型只能提出分类建议。退款仅建审核记录，投诉和不确定的请求交给人工。</p><p><b>动手试试　</b>读业务约定，想一想为什么退款按钮不能直接转账。</p><details><summary>README.md</summary><pre>## 业务约定
 
 - 范围限定在一家虚拟店铺。每张工单只有一个最终分流结果。物流咨询在未发货时登记催发，在运输中发起查件，已签收时交人工核对。
 - 破损和换货只在已签收时登记。退款只建待审记录。投诉、含糊意图、冲突或分数不足交人工。任何路径均不扣款、不发信、不接触外部商家。
@@ -57,17 +57,17 @@ python data/build.py 会覆盖三个数据文件，只有打算还原样例时�
 git log --reverse --oneline --decorate
 git diff --stat s2-desk s3-data
 git diff s3-data s4-model -- train.py
-git diff s4-model s5-policy -- web/policy.js
+git diff origin/s4-model origin/s5-policy -- web/policy.js
 git diff s5-policy s6-agent -- web/agent.js
-git worktree add --detach ..\Parcel-Manual s2-desk
+git worktree add --detach ..\Parcel-Manual origin/s2-desk
 ```
 
-最后一行按需创建单独的手动版目录，打开其中的 index.html 即可对照。原项目保留在 main。若解压软件忽略 .git，可在解压目录外使用 git clone LocalAgent.bundle LocalAgent-Replay 从附带的 bundle 重建完整历史。</pre></details></section><section><small>02 / 07　 · 　git show --stat s2-desk</small><h2>让人工流程先跑通</h2><p>先把工单、订单状态、处理按钮和回执连起来。每张工单只有一次登记机会。</p><p><b>动手试试　</b>在工作台手动点击一个处理操作，刷新后看回执，再重置样例。</p><details><summary>web/desk.js</summary><pre>function complete(id,action,source=&#x27;手动&#x27;,trace=null){
+最后一行按需创建单独的手动版目录，打开其中的 index.html 即可对照。原项目保留在 main。若解压软件忽略 .git，可在解压目录外使用 git clone LocalAgent.bundle LocalAgent-Replay 从附带的 bundle 重建完整历史。</pre></details></section><section><small>02 / 07　 · 　git show --stat origin/s2-desk</small><h2>让人工流程先跑通</h2><p>先把工单、订单状态、处理按钮和回执连起来。每张工单只有一次登记机会。</p><p><b>动手试试　</b>在工作台手动点击一个处理操作，刷新后看回执，再重置样例。</p><details><summary>web/desk.js</summary><pre>function complete(id,action,source=&#x27;手动&#x27;,trace=null){
   const row=selected();
   if(row.id!==id || row.action || !Object.hasOwn(labels,action)) return;
   Object.assign(row,{action,source,trace,at:new Date().toLocaleTimeString(&#x27;zh-CN&#x27;)});
   save(); render();
-}</pre></details></section><section><small>03 / 07　 · 　git show --stat s3-data</small><h2>准备模型要学的例子</h2><p>五类意图各写 12 句核心话术，再加称呼和结尾。60 × 8 × 5 得到 2,400 条训练数据。另写 30 句选参数、50 句做测试。</p><p><b>动手试试　</b>打开 data/train.jsonl，找出同一个 group 的不同说法。</p><details><summary>data/build.py</summary><pre>def build():
+}</pre></details></section><section><small>03 / 07　 · 　git show --stat origin/s3-data</small><h2>准备模型要学的例子</h2><p>五类意图各写 12 句核心话术，再加称呼和结尾。60 × 8 × 5 得到 2,400 条训练数据。另写 30 句选参数、50 句做测试。</p><p><b>动手试试　</b>打开 data/train.jsonl，找出同一个 group 的不同说法。</p><details><summary>data/build.py</summary><pre>def build():
     seen = set()
     for i, split in enumerate([&#x27;train&#x27;, &#x27;valid&#x27;, &#x27;test&#x27;]):
         lines = []
@@ -81,7 +81,7 @@ git worktree add --detach ..\Parcel-Manual s2-desk
                     row = dict(text=text, label=label, group=f&#x27;{split}-{label}-{j}&#x27;)
                     lines.append(json.dumps(row, ensure_ascii=False))
         (ROOT / f&#x27;{split}.jsonl&#x27;).write_text(&#x27;\n&#x27;.join(lines)+&#x27;\n&#x27;, encoding=&#x27;utf8&#x27;)
-        print(split, len(lines))</pre></details></section><section><small>04 / 07　 · 　git show --stat s4-model</small><h2>训练一个能在 CPU 上跑的分类器</h2><p>把留言切成 2 到 4 个字的片段。模型从带标签的数据中学习哪些片段支持哪种分类。Python 训练后把数字权重保存到 web/model.js。</p><p><b>动手试试　</b>双击 train.bat 可重新训练。看 report.json 中的 errors，思考模型为什么会分错。首次训练需要 Python 3.12 和网络。</p><details><summary>train.py</summary><pre>    vectorizer = TfidfVectorizer(analyzer=&#x27;char&#x27;, ngram_range=(2,4), lowercase=False)
+        print(split, len(lines))</pre></details></section><section><small>04 / 07　 · 　git show --stat origin/s4-model</small><h2>训练一个能在 CPU 上跑的分类器</h2><p>把留言切成 2 到 4 个字的片段。模型从带标签的数据中学习哪些片段支持哪种分类。Python 训练后把数字权重保存到 web/model.js。</p><p><b>动手试试　</b>双击 train.bat 可重新训练。看 report.json 中的 errors，思考模型为什么会分错。首次训练需要 Python 3.12 和网络。</p><details><summary>train.py</summary><pre>    vectorizer = TfidfVectorizer(analyzer=&#x27;char&#x27;, ngram_range=(2,4), lowercase=False)
     X = vectorizer.fit_transform([r[&#x27;text&#x27;] for r in train])
     y = [r[&#x27;label&#x27;] for r in train]
     if set(y) != {&#x27;物流咨询&#x27;,&#x27;退款申请&#x27;,&#x27;商品破损&#x27;,&#x27;换货申请&#x27;,&#x27;服务投诉&#x27;}:
@@ -94,7 +94,7 @@ git worktree add --detach ..\Parcel-Manual s2-desk
         score = f1_score([r[&#x27;label&#x27;] for r in valid], pred, average=&#x27;macro&#x27;)
         candidates.append((score, C, clf))
     # 同分优先更强的正则化。测试集只用于报告。
-    _, C, model = max(candidates, key=lambda x:x[0])</pre></details></section><section><small>05 / 07　 · 　git show --stat s5-policy</small><h2>让同一句话走向两种操作</h2><p>浏览器用模型算出各类分数。规则再检查订单状态、否定表达和分数。默认 70% 是演示阈值。</p><p><b>动手试试　</b>分别点开 P2001 和 P2002。两条留言相同，待发货时催仓库，运输中则查件。</p><details><summary>web/policy.js</summary><pre>  switch(top.label){
+    _, C, model = max(candidates, key=lambda x:x[0])</pre></details></section><section><small>05 / 07　 · 　git show --stat origin/s5-policy</small><h2>让同一句话走向两种操作</h2><p>浏览器用模型算出各类分数。规则再检查订单状态、否定表达和分数。默认 70% 是演示阈值。</p><p><b>动手试试　</b>分别点开 P2001 和 P2002。两条留言相同，待发货时催仓库，运输中则查件。</p><details><summary>web/policy.js</summary><pre>  switch(top.label){
     case &#x27;物流咨询&#x27;:
       if(state===&#x27;待发货&#x27;) return {action:&#x27;urge&#x27;,reason:&#x27;订单待发货，提醒仓库处理&#x27;};
       if(state===&#x27;运输中&#x27;) return {action:&#x27;track&#x27;,reason:&#x27;订单已寄出，查询在途包裹&#x27;};
@@ -107,7 +107,7 @@ git worktree add --detach ..\Parcel-Manual s2-desk
     case &#x27;服务投诉&#x27;: return review(&#x27;服务投诉由专人跟进&#x27;);
     default: return review(&#x27;不支持的诉求&#x27;);
   }
-}</pre></details></section><section><small>06 / 07　 · 　git show --stat s6-agent</small><h2>让 Agent 点击按钮</h2><p>网页读取留言和状态，做出决策，执行前再核对现场，最后核对回执。点击暂停可以在动作发生前打断。</p><p><b>动手试试　</b>重置后点「执行当前单」，再点「自动处理」。预期 5 张登记、3 张转人工。</p><details><summary>web/agent.js</summary><pre>async function processOne(id){
+}</pre></details></section><section><small>06 / 07　 · 　git show --stat origin/s6-agent</small><h2>让 Agent 点击按钮</h2><p>网页读取留言和状态，做出决策，执行前再核对现场，最后核对回执。点击暂停可以在动作发生前打断。</p><p><b>动手试试　</b>重置后点「执行当前单」，再点「自动处理」。预期 5 张登记、3 张转人工。</p><details><summary>web/agent.js</summary><pre>async function processOne(id){
   active=id;
   render();
   $(&#x27;list&#x27;).querySelector(&#x27;[aria-current=&quot;true&quot;]&#x27;)?.scrollIntoView({block:&#x27;nearest&#x27;});
@@ -131,7 +131,7 @@ git worktree add --detach ..\Parcel-Manual s2-desk
     throw Error(&#x27;回执未通过核对，请人工检查&#x27;);
   $(&#x27;status&#x27;).textContent=id+&#x27; 回执已核对&#x27;;
   await wait(420);
-}</pre></details></section><section><small>07 / 07　 · 　git show --stat s7-check</small><h2>验证每次改动</h2><p>自动测试比较 Python 和 JS 分数。DOM 替身测试模拟事件与状态，不能证明真实浏览器兼容性。另附 Edge 脚本做实际点击验收。</p><p><b>动手试试　</b>在 Windows 上双击 check-edge.bat。第一次需要联网安装 Playwright。通过后会看到两行 PASS。</p><details><summary>browser_check.py</summary><pre>def external(page):
+}</pre></details></section><section><small>07 / 07　 · 　git show --stat origin/s7-check</small><h2>验证每次改动</h2><p>自动测试比较 Python 和 JS 分数。DOM 替身测试模拟事件与状态，不能证明真实浏览器兼容性。另附 Edge 脚本做实际点击验收。</p><p><b>动手试试　</b>在 Windows 上双击 check-edge.bat。第一次需要联网安装 Playwright。通过后会看到两行 PASS。</p><details><summary>browser_check.py</summary><pre>def external(page):
     &quot;&quot;&quot;外部执行器只读可见的建议，再通过 Playwright 点击业务按钮。&quot;&quot;&quot;
     page.goto(URL)
     for i, expected in enumerate(EXPECTED, 2001):
@@ -150,6 +150,6 @@ git worktree add --detach ..\Parcel-Manual s2-desk
         expect(page.locator(&#x27;#receipt&#x27;)).to_have_attribute(&#x27;data-action&#x27;,expected)
         print(i, state, suggestion)
     expect(page.locator(&#x27;#pending&#x27;)).to_have_text(&#x27;0&#x27;)
-    print(&#x27;PASS: Playwright selected and clicked 8 business buttons&#x27;)</pre></details></section><h2>在项目文件夹里打开 PowerShell</h2><pre>git log --reverse --oneline --decorate
-git diff s4-model s5-policy -- web/policy.js
-git worktree add --detach ..\Parcel-Manual s2-desk</pre><p>第三行会在旁边创建一个手动版文件夹。两版分别打开 index.html 就能对比。训练、测试和数据替换方法见 README.md。</p><a href="index.html">开始处理第一单 →</a></html>
+    print(&#x27;PASS: Playwright selected and clicked 8 business buttons&#x27;)</pre></details></section><h2>在从 GitHub 克隆的项目文件夹里打开 PowerShell</h2><pre>git log --reverse --oneline --decorate
+git diff origin/s4-model origin/s5-policy -- web/policy.js
+git worktree add --detach ..\Parcel-Manual origin/s2-desk</pre><p>第三行会在旁边创建一个手动版文件夹。两版分别打开 index.html 就能对比。训练、测试和数据替换方法见 README.md。</p><a href="index.html">开始处理第一单 →</a></html>

@@ -1,10 +1,15 @@
 # Parcel · 本地售后工单实验室
 
+> **验收状态 · Windows Edge 实机验收待完成**
+> Node.js 自动化测试已通过 9/9 项，其中网页流程测试使用模拟 DOM。合成测试集分类正确 47/50。真实浏览器的两轮点击和刷新验收仍需在 Windows 上运行 `check-edge.bat`。
+
+[查看 7 个阶段](https://github.com/zero201913/LocalAgent/branches/all) · [对比手动版与自动版](https://github.com/zero201913/LocalAgent/compare/s2-desk...s6-agent) · [查看测试报告](report.json)
+
 目标是让运营人员看清一次自动分流是怎么发生的。先看业务，再训练模型，最后开放自动操作。只处理合成工单，所有按钮只改本地演示状态。
 
 ## 里程碑与验收
 
-| Git 标签 | 要解决的问题 | 怎么验收 |
+| 阶段名 | 要解决的问题 | 怎么验收 |
 |---|---|---|
 | s1-plan | 哪些事情可以自动做 | 读下面的业务约定 |
 | s2-desk | 人平时点哪些按钮 | 打开 index.html，手动登记一单，刷新看结果 |
@@ -64,15 +69,15 @@ python data/build.py 会覆盖三个数据文件，只有打算还原样例时�
 
 ## 用 Git 逐步学习
 
-包含本地 .git 历史，无远程仓库。以下命令在 LocalAgent 文件夹中执行。先看每次修改的文件，再聚焦少量关键代码。生成数据和模型文件通常不需要逐行看。
+GitHub 上的 7 个同名分支分别保留各阶段快照。以下命令适用于从 GitHub 克隆的仓库。原始离线学习包用的是本地标签，运行下方命令时去掉 origin/ 即可。先看每次修改的文件，再聚焦少量关键代码。生成数据和模型文件通常不需要逐行看。
 
 ```powershell
 git log --reverse --oneline --decorate
-git diff --stat s2-desk s3-data
-git diff s3-data s4-model -- train.py
-git diff s4-model s5-policy -- web/policy.js
-git diff s5-policy s6-agent -- web/agent.js
-git worktree add --detach ..\Parcel-Manual s2-desk
+git diff --stat origin/s2-desk origin/s3-data
+git diff origin/s3-data origin/s4-model -- train.py
+git diff origin/s4-model origin/s5-policy -- web/policy.js
+git diff origin/s5-policy origin/s6-agent -- web/agent.js
+git worktree add --detach ..\Parcel-Manual origin/s2-desk
 ```
 
-最后一行按需创建单独的手动版目录，打开其中的 index.html 即可对照。原项目保留在 main。若解压软件忽略 .git，可在解压目录外使用 git clone LocalAgent.bundle LocalAgent-Replay 从附带的 bundle 重建完整历史。
+最后一行按需创建单独的手动版目录，打开其中的 index.html 即可对照。原项目保留在 main。若使用 GitHub 的 Download ZIP 下载源码，压缩包不包含 Git 历史。需要查看提交时请使用 git clone https://github.com/zero201913/LocalAgent.git。
