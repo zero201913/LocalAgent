@@ -43,3 +43,4 @@ label{display:block;margin:20px 0}textarea,label select{width:100%;margin-top:8p
 #actions .executing{background:#00765e;color:white;outline:4px solid #a5e8d8}
 #actions .chosen{opacity:1;color:white;background:#00765e}
 #run{min-width:115px}#list.frozen,#actions.frozen{pointer-events:none}
+@media(max-width:480px){.live{display:none}header .wrap{gap:7px}.stats div{padding:0 7px}}

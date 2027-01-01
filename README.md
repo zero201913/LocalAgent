@@ -20,3 +20,59 @@
 - 破损和换货只在已签收时登记。退款只建待审记录。投诉、含糊意图、冲突或分数不足交人工。任何路径均不扣款、不发信、不接触外部商家。
 - 一次执行先核对工单和状态，点击后核对回执。演示可重置，重置不影响模型。只支持单页单操作者。
 - 观察自动分流数、转人工数、结果是否与预设业务预期相符。先保证没有重复操作和越权，再考虑覆盖率。
+
+## 第一遍只看业务
+
+把整个 LocalAgent 文件夹解压到 Windows 桌面，用 Edge 或 Chrome 打开 index.html。无需安装依赖或登录。点击「执行当前单」，看 P2001 的回执。再选 P2002，比较两单的模型分数和规则决策，然后点「自动处理」。全程约 13 秒，延时用于观察点击。结束时应有 5 条登记和 3 条转人工，登记只代表模拟分流。可以重置样例，或新建一条虚构留言。不要输入个人资料。
+
+默认操作范围是所有待处理工单，批量时自动恢复全部视图。筛选仅作用于左侧列表。点击任意已处理工单看回执。浏览器若禁止本地文件存储，刷新会丢失结果。请勿多标签并发操作。记录保存在当前浏览器，不会自动用于训练。重训后旧的 Agent 回执仍保留当时的分数，如需重新比较请重置。
+
+## 顺着一条工单读代码
+
+1. 在 web/desk.js 的 samples 找到 P2001 对应的第一条数据。render 把它写到网页。先用人工按钮理解 complete 的一次性登记。
+2. 在 data/build.py 的 groups 中搜索「怎么还没发货」。每个类别 12 条训练核心句，乘 8 种前缀和 5 种后缀，共 2,400 条。验证 30 句、测试 50 句单独编写，未做前后缀扩增。演示队列与训练用语相近，不能拿来评估泛化。
+3. 看 train.py 的 fit_transform 和 fit。模型只用训练文本建立字符词表。验证集比较三个 C，按 Macro-F1 选取，同分取更小的 C。测试只在最后报告。report.json 混淆矩阵按 classes 排列，行是真实类别，列是预测。reference.json 保存 Python 分数。
+4. 在 web/inference.js 给 logits 下断点。输入拆成连续 2 到 4 个字符的片段，累加词频乘 IDF，归一化后与各类权重做点积，加偏置，再用 softmax 得到五类分数。网页显示前三名。web/model.js 是训练产物，直接由本地脚本加载，无需 API。
+5. 看 web/policy.js 的 decide。P2001 和 P2002 得到相同的物流咨询分数，但 action 分别为 urge 和 track。P2007 含「别退款」，直接转人工。70% 为演示阈值，分数未经校准。否定与多意图检测只覆盖部分表达。建议尝试「货还在路上吗」，观察模型误判时规则能否拦住。
+6. 看 web/agent.js 的 processOne。observe 读 DOM，analyze 运行模型和规则，重新核对工单号、留言和状态，再通过按钮 click 触发与人工相同的处理函数，最后检查页面回执。按钮从固定集合选择。单页内防重复，真实业务还需要服务端状态校验和幂等键。
+7. 在浏览器开发者工具给 processOne 和 complete 加断点，单步执行。browser_check.py 还提供独立 Python 进程从浏览器外操作同一个页面的样例。
+
+## 如何自己训练
+
+推荐 Windows 64 位 Python 3.12，双击 train.bat 在项目内创建 .venv 并安装依赖，首次需要联网。之后重新打开或刷新页面。也可在项目目录执行以下命令。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe train.py
+```
+
+第一次练习建议在 data/train.jsonl 末尾追加审核过的新句子，例如以下两行。每行是一个对象，使用 UTF-8 保存，group 标记同源话术。比较重训前后自己新建的相似工单分数。保留原测试集，不要把测试错例直接抄进训练集。多次依据测试集调参后需要另备最终盲测集。
+
+```json
+{"text":"请帮忙查查配送进度","label":"物流咨询","group":"my-delivery-01"}
+{"text":"麻烦核实配送进度","label":"物流咨询","group":"my-delivery-01"}
+```
+
+python data/build.py 会覆盖三个数据文件，只有打算还原样例时才运行。真实数据需先脱敏、人工复核并按会话或订单分组切分。替换数据集后，权重、词表、报告和测试参考也可能含敏感片段，请勿直接分享。
+
+## 验收与边界
+
+- Node.js 20 或更高版本下，在项目根目录执行 node --test tests/policy.test.cjs tests/flow.test.cjs。前者逐项对比 Python 的 250 个输出分数并检验规则。后者用简化 DOM 替身执行实际脚本，检查批处理、暂停、重载、状态变化和人工覆盖。
+- Windows 可双击 check-edge.bat，首次自动安装 Playwright，需要已安装 Edge 和 Python。两个全新临时会话只打开本地网页。第一轮操作「执行当前单」和「自动处理」并刷新核对结果，第二轮由外部 Playwright 读取建议并逐个点击业务按钮，故页面记录来源为手动。可单独执行 .\.venv\Scripts\python.exe browser_check.py --external --channel chrome。预期动作写在验收脚本中，仅用于检查，未参与推理。
+- 交付前在 Linux 工作区训练，Node 9 项测试通过。50 条合成测试句命中 47 条，Macro-F1 约 0.941。分类正确率和业务自动化成功率是两个指标。未在 Windows 或实际 Edge 中完成验收。此版无外部店铺、数据库或真实审核流，离线运行只模拟本页登记。
+
+## 用 Git 逐步学习
+
+包含本地 .git 历史，无远程仓库。以下命令在 LocalAgent 文件夹中执行。先看每次修改的文件，再聚焦少量关键代码。生成数据和模型文件通常不需要逐行看。
+
+```powershell
+git log --reverse --oneline --decorate
+git diff --stat s2-desk s3-data
+git diff s3-data s4-model -- train.py
+git diff s4-model s5-policy -- web/policy.js
+git diff s5-policy s6-agent -- web/agent.js
+git worktree add --detach ..\Parcel-Manual s2-desk
+```
+
+最后一行按需创建单独的手动版目录，打开其中的 index.html 即可对照。原项目保留在 main。若解压软件忽略 .git，可在解压目录外使用 git clone LocalAgent.bundle LocalAgent-Replay 从附带的 bundle 重建完整历史。
