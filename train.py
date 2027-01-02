@@ -13,8 +13,9 @@ def read(split):
     path = ROOT / 'data' / (split + '.jsonl')
     return [json.loads(line) for line in path.read_text(encoding='utf8').splitlines() if line.strip()]
 
-def train():
+def train(extra=(), output=ROOT):
     train, valid, test = map(read, ('train', 'valid', 'test'))
+    train.extend(extra)
     for field in ('text','group'):
         a,b,c = [{r[field] for r in part} for part in (train,valid,test)]
         if a&b or b&c or a&c:
@@ -45,11 +46,12 @@ def train():
                   errors=[dict(text=t, actual=a, predicted=p) for t,a,p in zip(texts,actual,predicted) if a!=p])
     payload = dict(classes=model.classes_.tolist(), vocab=vectorizer.get_feature_names_out().tolist(),
                    idf=vectorizer.idf_.tolist(), weights=model.coef_.tolist(), bias=model.intercept_.tolist())
-    target = ROOT/'web'/'model.js'
+    target = output/'web'/'model.js'
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('globalThis.PARCEL_MODEL='+json.dumps(payload,ensure_ascii=False,separators=(',',':'))+';\n', encoding='utf8')
     report['model_bytes'] = target.stat().st_size
     for name, obj in [('report',report),('reference',dict(texts=texts,probs=probs.tolist()))]:
-        (ROOT/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+        (output/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print('Test accuracy', report['accuracy'], 'Macro-F1', report['macro_f1'], 'bytes', report['model_bytes'])
 
 if __name__ == '__main__':

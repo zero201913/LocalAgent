@@ -2,12 +2,13 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Parcel · 售后工作台</title>
+<title>Parcel · 售后工作台 · V1.1</title>
 <link rel="stylesheet" href="web/style.css">
+<link rel="stylesheet" href="web/lab.css">
 <header><div class="wrap flex">
   <span class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"><path d="M16 3 29 10 29 23 16 30 3 23 3 10Z M3 10 16 17 29 10 M16 17V30 M10 6 23 13V19"/></svg></span>
   <b class="brand">Parcel</b><span class="crumb">/　售后工作台</span>
-  <a href="guide.html" class="push" style="color:var(--green)">实现导读</a><span class="live">●　离线演示</span><button id="reset" class="quiet">重置样例</button>
+  <a href="guide.html" class="push guide" style="color:var(--green)">实现导读</a><button id="openLab" class="live">训练中心 · V1.1</button><button id="reset" class="quiet">重置样例</button>
 </div></header>
 <main class="wrap">
   <div class="flex heading">
@@ -36,6 +37,13 @@
         <div id="bars"></div>
         <div id="decision"><small>规则决策</small><b id="suggest"></b><span id="reason"></span></div>
       </div>
+      <div id="annotation" hidden>
+        <div class="flex"><b>意图标注</b><small id="guess"></small>
+          <select class="push" id="truth" aria-label="正确分类"></select>
+          <button id="saveLabel">保存反馈</button>
+        </div>
+        <small role="status" id="hint"></small>
+      </div>
       <h3>处理操作</h3><div id="actions"></div>
       <div id="receipt" role="status"></div>
     </section>
@@ -48,9 +56,27 @@
   <label>客户留言<textarea id="input" required maxlength="240" placeholder="例如，快递一直没有更新"></textarea></label>
   <div class="flex"><button type="button" id="cancel">取消</button><button class="primary push">加入队列</button></div>
 </form></dialog>
+<dialog id="lab" aria-labelledby="labTitle">
+  <div class="flex"><h2 id="labTitle">训练中心</h2><span class="badge">Parcel 1.1</span>
+    <button class="push quiet" id="closeLab">关闭 ×</button></div>
+  <p id="notice" role="status">请双击项目中的 start.bat 打开本地服务，再进入训练中心。</p>
+  <div id="studio" hidden>
+    <div class="flex summary"><div><small>当前模型</small><h2 id="current"></h2></div>
+      <div><small>基础样本</small><h2 id="baseRows"></h2></div>
+      <div><small>已标注</small><h2 id="total"></h2></div>
+      <button id="train" class="primary push">训练新版本</button></div>
+    <div class="flex"><h3>版本对比</h3><select id="compare" aria-label="对比版本"></select>
+      <button id="activate" class="push">启用此版本</button></div>
+    <div id="metrics"></div>
+    <details><summary id="errorTitle"></summary><div id="errors"></div></details>
+    <div class="flex"><h3>反馈样本</h3><small>删除仅影响后续训练，已保存的版本保留原样本快照。</small></div>
+    <div id="records"></div>
+  </div>
+</dialog>
 <script src="web/model.js"></script>
 <script src="web/inference.js"></script>
 <script src="web/policy.js"></script>
 <script src="web/desk.js"></script>
 <script src="web/agent.js"></script>
+<script src="web/lab.js"></script>
 </html>

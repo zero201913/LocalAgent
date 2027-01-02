@@ -14,6 +14,7 @@ def check(page):
     page.get_by_role('button', name='执行当前单').click()
     expect(page.locator('#receipt')).to_have_attribute('data-action','urge')
     expect(page.locator('#step')).to_be_disabled()
+    expect(page.locator('#status')).to_have_text('当前单已处理')
     page.locator('#run').click()
     expect(page.locator('#status')).to_have_text('队列已处理完', timeout=45000)
     expect(page.locator('#sent')).to_have_text('5')
