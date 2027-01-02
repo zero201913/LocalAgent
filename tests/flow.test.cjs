@@ -31,10 +31,10 @@ function boot(store={},hook=()=>{}){
   const document={
     getElementById:id=>fields[id],
     createElement:()=>new Element(),
-    addEventListener:(name,cb)=>events[name]=cb,
-    dispatchEvent:event=>events[event.type]?.()
+    addEventListener:(name,cb)=>(events[name]??=[]).push(cb),
+    dispatchEvent:event=>events[event.type]?.forEach(cb=>cb())
   };
-  const context=vm.createContext({document,Event,confirm:()=>true,
+  const context=vm.createContext({document,location:{protocol:"file:"},Event,confirm:()=>true,
     localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},
     setTimeout:(cb,ms)=>{hook(fields,ms);cb();}});
   for(const [,name] of html.matchAll(/<script src="([^"]+)"/g))

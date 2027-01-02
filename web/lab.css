@@ -1,0 +1,20 @@
+header .wrap{height:auto;min-height:70px;padding:10px 0}
+#openLab{display:block;border:1px solid #bde5d7;padding:8px 12px;font-weight:600;font-size:13px}
+#annotation{margin-top:16px;padding:13px 0;border-block:1px solid var(--line)}
+#annotation button,#lab button{padding:7px 12px;font-size:13px}
+#hint,#notice{display:block;margin-top:9px;color:var(--green)}
+#lab{width:min(760px,96%);overflow:auto;max-height:90vh;padding:24px}
+#lab .summary{padding:17px 20px;background:#eff8f5;border-radius:12px;margin:18px 0 12px;gap:28px}
+#lab h3{margin:16px 0}
+#lab summary{cursor:pointer;color:var(--green);padding:12px 0}
+#metrics{background:#f7f9fa;border-radius:12px;padding:10px 16px}
+.metric{display:grid;grid-template-columns:1fr 1fr 1fr .75fr;gap:10px;padding:6px 0;font-variant-numeric:tabular-nums}
+.metric progress{margin:5px 0 0}
+.metric:first-child{font-size:12px;color:var(--muted)}
+.sample{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.sample div{flex:1;overflow-wrap:anywhere}
+.sample small{display:block;margin-top:4px}
+#records:empty:before{content:'在工单中核对模型预测，选择正确分类并保存反馈。';color:var(--muted)}
+#notice.warn,#hint.warn,.down{color:#a14c13}
+.up{color:var(--green)}
+@media(max-width:600px){#lab{padding:14px}.guide{display:none}#openLab{margin-left:auto}#lab .summary{gap:14px;padding:12px}.metric{font-size:12px;gap:5px}#metrics{padding:6px}.sample{flex-wrap:wrap}#reset{margin-left:auto}}

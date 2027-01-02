@@ -37,7 +37,7 @@ function explain(){
 }
 function lock(value){
   busy=value;
-  for(const id of ['add','reset','filter']) $(id).disabled=value;
+  for(const id of ['add','reset','filter','openLab','saveLabel','truth']) $(id).disabled=value;
   for(const id of ['list','actions']) $(id).classList.toggle('frozen',value);
   $('run').textContent=value?'暂停处理':'▶　自动处理';
   explain();
@@ -65,7 +65,7 @@ async function processOne(id){
   if($('receipt').dataset.action!==plan.action || !$('receipt').textContent.includes(id))
     throw Error('回执未通过核对，请人工检查');
   $('status').textContent=id+' 回执已核对';
-  await wait(420);
+
 }
 async function run(single){
   if(busy){
@@ -81,6 +81,8 @@ async function run(single){
   try{
     for(const id of queue){
       await processOne(id);
+      if(stopping) break;
+      if(id!==queue.at(-1)) await wait(420);
       if(stopping) break;
     }
     $('status').textContent=stopping?'已暂停':single?'当前单已处理':'队列已处理完';
